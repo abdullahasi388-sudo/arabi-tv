@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>لوحة الإدارة | AL ARABI</title>
+<style>
+:root{--p:#123D73;--s:#1769AA;--l:#EAF4FF;--t:#142338;--mut:#5b6b82;--ok:#14804a;--no:#b42318}
+*{box-sizing:border-box;margin:0}
+body{font-family:Tahoma,"Segoe UI",Arial,sans-serif;background:#f3f7fc;color:var(--t);line-height:1.6}
+:focus-visible{outline:3px solid var(--s);outline-offset:2px}
+button,input,select,textarea{font:inherit;color:inherit}
+.top{background:var(--p);color:#fff;padding:14px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.top h1{font-size:20px}.top a,.top button{color:#fff;background:#ffffff22;border:0;border-radius:8px;padding:7px 14px;cursor:pointer;text-decoration:none}
+.top .sp{margin-inline-start:auto;display:flex;gap:8px;flex-wrap:wrap}
+.wrap{max-width:1200px;margin:auto;padding:20px}
+.login{max-width:360px;margin:12vh auto;background:#fff;border-radius:16px;padding:28px;box-shadow:0 10px 40px rgba(18,61,115,.15);text-align:center}
+.login h2{color:var(--p);margin-bottom:6px}
+.box{background:#fff;border-radius:14px;padding:20px;margin-bottom:20px;border:1px solid #d9e6f4}
+.box h3{color:var(--p);margin-bottom:14px}
+.f{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+label{display:flex;flex-direction:column;font-size:13px;color:var(--mut);gap:3px;font-weight:600}
+input,select,textarea{padding:10px 12px;border:1.5px solid #bcd0e6;border-radius:9px;background:#fff;color:var(--t);width:100%}
+.chk{flex-direction:row;align-items:center;gap:8px;color:var(--t);font-size:15px}.chk input{width:auto}
+.calc{background:var(--l);border-radius:12px;padding:14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:14px;text-align:center}
+.calc b{display:block;font-size:22px}.calc span{font-size:13px;color:var(--mut)}
+.pos{color:var(--ok)}.neg{color:var(--no)}
+.btn{border:0;border-radius:9px;padding:10px 20px;font-weight:700;cursor:pointer;background:var(--p);color:#fff}.btn:hover{background:var(--s)}
+.btn.g{background:var(--l);color:var(--p)}.btn.r{background:#fde8e6;color:var(--no)}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:20px}
+.sum div{background:#fff;border:1px solid #d9e6f4;border-radius:12px;padding:14px;text-align:center}
+.sum b{display:block;font-size:22px;color:var(--p)}.sum span{font-size:13px;color:var(--mut)}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px;min-width:760px}
+th,td{padding:9px 8px;text-align:start;border-bottom:1px solid #e3ecf6;white-space:nowrap}
+th{background:var(--l);color:var(--p)}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+#toast{position:fixed;bottom:20px;inset-inline-start:20px;background:var(--p);color:#fff;padding:10px 18px;border-radius:10px;opacity:0;transition:opacity .25s;pointer-events:none}
+#toast.on{opacity:1}
+.err{color:var(--no);font-size:14px;margin-top:8px;min-height:20px}
+</style>
+</head>
+<body>
+
+<div id="gate" class="login">
+  <h2>لوحة إدارة العربي</h2>
+  <p style="color:var(--mut);margin-bottom:16px">أدخل كلمة المرور للدخول</p>
+  <input id="pw" type="password" placeholder="كلمة المرور" autocomplete="current-password">
+  <button class="btn" style="width:100%;margin-top:12px" id="go">دخول</button>
+  <div class="err" id="err"></div>
+  <p style="font-size:12px;color:var(--mut)">الافتراضية: alarabi123 — غيّرها فور الدخول من الإعدادات</p>
+  <a href="index.html" style="font-size:14px;color:var(--s)">← العودة للموقع</a>
+</div>
+
+<div id="app" hidden>
+<div class="top"><h1>🖥️ لوحة إدارة العربي | AL ARABI</h1>
+  <div class="sp"><a href="index.html" target="_blank">عرض الموقع</a><button id="exp">نسخة احتياطية</button><button id="imp">استيراد</button><button id="out">خروج</button><input type="file" id="file" accept=".json" hidden></div></div>
+<div class="wrap">
+
+<div class="sum" id="sum"></div>
+
+<div class="box"><h3 id="ft">إضافة شاشة جديدة</h3>
+<form id="form" autocomplete="off">
+<div class="f">
+ <label>اسم المنتج<input id="name" required></label>
+ <label>الماركة<select id="brand"><option>ONVO</option><option>REDLINE</option><option>RONAX</option></select></label>
+ <label>رقم الموديل<input id="model" required></label>
+ <label>الحجم (إنش)<select id="size"><option>32</option><option>43</option><option>50</option><option>55</option><option>65</option></select></label>
+ <label>سعر الشراء (علينا) ₺<input id="cost" type="number" min="0" step="any" required></label>
+ <label>الربح (اكتبه وينحسب سعر البيع) ₺<input id="profit" type="number" step="any"></label>
+ <label>سعر البيع ₺<input id="price" type="number" min="0" step="any" required></label>
+ <label>الدقة (مثلاً 4K UHD)<input id="res"></label>
+ <label>الوصف<textarea id="desc" rows="2"></textarea></label>
+</div>
+<div class="row"><label class="chk"><input type="checkbox" id="smart"> سمارت</label><label class="chk"><input type="checkbox" id="stock" checked> متوفر بالمخزون</label><label class="chk"><input type="checkbox" id="featured"> منتج مميز</label></div>
+<div class="calc"><div><b id="cProfit">0 ₺</b><span>الربح للقطعة</span></div><div><b id="cMark">0%</b><span>نسبة الربح على الشراء</span></div><div><b id="cMargin">0%</b><span>هامش الربح من البيع</span></div></div>
+<div class="row"><button class="btn" type="submit">حفظ الشاشة</button><button class="btn g" type="button" id="resetBtn">إلغاء / جديد</button></div>
+</form></div>
+
+<div class="box"><h3>المنتجات</h3><div class="tw"><table><thead><tr><th>المنتج</th><th>الماركة</th><th>الموديل</th><th>الحجم</th><th>الشراء</th><th>البيع</th><th>الربح</th><th>%</th><th>المخزون</th><th></th></tr></thead><tbody id="rows"></tbody></table></div></div>
+
+<div class="box"><h3>إعدادات المتجر</h3>
+<div class="f">
+ <label>رقم واتساب (بدون +)<input id="sPhone"></label>
+ <label>العنوان بالتركي<input id="sAt"></label>
+ <label>العنوان بالعربي<input id="sAa"></label>
+ <label>رابط انستغرام<span style="display:flex;gap:6px"><input id="sIg" type="text" dir="ltr" placeholder="https://..."><button type="button" class="btn g" data-open="sIg">فتح</button></span></label>
+ <label>رابط فيسبوك<span style="display:flex;gap:6px"><input id="sFb" type="text" dir="ltr" placeholder="https://..."><button type="button" class="btn g" data-open="sFb">فتح</button></span></label>
+ <label>رابط تيك توك<span style="display:flex;gap:6px"><input id="sTt" type="text" dir="ltr" placeholder="https://..."><button type="button" class="btn g" data-open="sTt">فتح</button></span></label>
+ <label>كلمة مرور جديدة (6 أحرف فأكثر، اتركها فارغة لعدم التغيير)<input id="sPw" type="password"></label>
+</div>
+<div class="row"><button class="btn" id="saveS">حفظ الإعدادات</button></div></div>
+
+</div></div>
+<div id="toast"></div>
+
+<script>
+let D=null,TOKEN=sessionStorage.getItem('al_tok')||'',editId=null;
+const $=s=>document.querySelector(s);
+const fmt=n=>new Intl.NumberFormat('tr-TR',{maximumFractionDigits:2}).format(n)+' ₺';
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),2400)};
+async function api(path,opt={}){const r=await fetch(path,{...opt,headers:{'Content-Type':'application/json',Authorization:'Bearer '+TOKEN}});
+ if(r.status===401&&path!=='/api/login'){sessionStorage.removeItem('al_tok');location.reload()}
+ const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'خطأ');return j}
+async function enter(){try{D=await api('/api/admin/data');$('#gate').hidden=true;$('#app').hidden=false;fillS();draw()}catch(e){$('#err').textContent='تعذّر الاتصال بالسيرفر. شغّل: node server.js'}}
+$('#go').onclick=async()=>{try{const j=await api('/api/login',{method:'POST',body:JSON.stringify({pass:$('#pw').value})});TOKEN=j.token;sessionStorage.setItem('al_tok',TOKEN);enter()}catch(e){$('#err').textContent=e.message==='Failed to fetch'?'تعذّر الاتصال بالسيرفر. شغّل: node server.js':e.message}};
+$('#pw').onkeydown=e=>{if(e.key==='Enter')$('#go').click()};
+$('#out').onclick=()=>{sessionStorage.removeItem('al_tok');location.reload()};
+if(TOKEN)enter();
+async function save(extra={}){await api('/api/admin/data',{method:'PUT',body:JSON.stringify({products:D.products,settings:D.settings,...extra})})}
+
+// ===== الربح: اكتب الربح فينحسب البيع، أو اكتب البيع فينحسب الربح =====
+const num=id=>+$(id).value||0;
+function show(){const c=num('#cost'),p=num('#price'),pr=p-c;
+ $('#cProfit').textContent=fmt(pr);$('#cProfit').className=pr>=0?'pos':'neg';
+ $('#cMark').textContent=(c>0?pr/c*100:0).toFixed(1)+'%';$('#cMargin').textContent=(p>0?pr/p*100:0).toFixed(1)+'%'}
+const r2=n=>Math.round(n*100)/100;
+['#cost','#profit'].forEach(s=>$(s).addEventListener('input',()=>{$('#price').value=r2(num('#cost')+num('#profit'));show()}));
+$('#price').addEventListener('input',()=>{$('#profit').value=r2(num('#price')-num('#cost'));show()});
+
+$('#form').onsubmit=async e=>{e.preventDefault();
+ const o={name:$('#name').value.trim(),brand:$('#brand').value,model:$('#model').value.trim(),size:+$('#size').value,cost:num('#cost'),price:num('#price'),profit:num('#price')-num('#cost'),res:$('#res').value.trim(),desc:$('#desc').value.trim(),smart:$('#smart').checked,stock:$('#stock').checked,featured:$('#featured').checked,sample:false};
+ if(editId){const i=D.products.findIndex(p=>p.id===editId);D.products[i]={...o,id:editId}}else D.products.push({...o,id:Date.now()});
+ try{await save();clearForm();draw();toast('تم الحفظ ✔')}catch(x){toast('فشل الحفظ: '+x.message)}};
+function clearForm(){editId=null;$('#form').reset();$('#stock').checked=true;$('#ft').textContent='إضافة شاشة جديدة';show()}
+$('#resetBtn').onclick=clearForm;
+function edit(id){const p=D.products.find(x=>x.id===id);editId=id;
+ $('#name').value=p.name;$('#brand').value=p.brand;$('#model').value=p.model;$('#size').value=p.size;$('#cost').value=p.cost;$('#price').value=p.price;$('#profit').value=r2(p.price-p.cost);$('#res').value=p.res||'';$('#desc').value=p.desc||'';$('#smart').checked=p.smart;$('#stock').checked=p.stock;$('#featured').checked=p.featured;
+ $('#ft').textContent='تعديل: '+p.name;show();scrollTo({top:0,behavior:'smooth'})}
+function draw(){let tc=0,tp=0,n=0,tpr=0;
+ $('#rows').innerHTML=D.products.map(p=>{const pr=p.price-p.cost,pc=p.cost>0?pr/p.cost*100:0;
+  if(p.stock){n++;tc+=p.cost;tp+=p.price;tpr+=pr}
+  return `<tr><td>${esc(p.name)}${p.sample?' <small style="color:#b26a00">(مثال)</small>':''}${p.featured?' ★':''}</td><td>${p.brand}</td><td>${esc(p.model)}</td><td>${p.size}"</td><td>${fmt(p.cost)}</td><td>${fmt(p.price)}</td><td class="${pr>=0?'pos':'neg'}"><b>${fmt(pr)}</b></td><td>${pc.toFixed(1)}%</td><td><button class="btn g" data-a="stock" data-id="${p.id}">${p.stock?'متوفر':'نفد'}</button></td><td><button class="btn g" data-a="edit" data-id="${p.id}">تعديل</button> <button class="btn r" data-a="del" data-id="${p.id}">حذف</button></td></tr>`}).join('')||'<tr><td colspan="10">لا توجد منتجات. أضف أول شاشة من النموذج أعلاه.</td></tr>';
+ $('#sum').innerHTML=`<div><b>${D.products.length}</b><span>عدد المنتجات</span></div><div><b>${n}</b><span>المتوفر بالمخزون</span></div><div><b>${fmt(tc)}</b><span>رأس مال المخزون (شراء)</span></div><div><b>${fmt(tp)}</b><span>قيمة المخزون (بيع)</span></div><div><b class="${tpr>=0?'pos':'neg'}">${fmt(tpr)}</b><span>الربح المتوقع للمخزون</span></div>`}
+$('#rows').addEventListener('click',async e=>{const b=e.target.closest('button[data-a]');if(!b)return;const id=+b.dataset.id,a=b.dataset.a;
+ if(a==='edit')return edit(id);
+ try{if(a==='del'){if(!confirm('حذف هذا المنتج؟'))return;D.products=D.products.filter(p=>p.id!==id)}
+  if(a==='stock'){const p=D.products.find(x=>x.id===id);p.stock=!p.stock}
+  await save();draw();toast('تم ✔')}catch(x){toast('فشل: '+x.message)}});
+
+// ===== الإعدادات وروابط التواصل =====
+const SM={sIg:'instagram',sFb:'facebook',sTt:'tiktok'};
+const fixLink=v=>{v=v.trim();return v&&!/^https?:\/\//i.test(v)?'https://'+v:v};
+function fillS(){const s=D.settings;$('#sPhone').value=s.phone;$('#sAt').value=s.addr_tr;$('#sAa').value=s.addr_ar;for(const k in SM)$('#'+k).value=s[SM[k]]||''}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(!b)return;const v=fixLink($('#'+b.dataset.open).value);if(!v)return toast('اكتب الرابط أولاً');$('#'+b.dataset.open).value=v;window.open(v,'_blank','noopener')});
+$('#saveS').onclick=async()=>{const s=D.settings;s.phone=$('#sPhone').value.replace(/\D/g,'')||s.phone;s.addr_tr=$('#sAt').value;s.addr_ar=$('#sAa').value;for(const k in SM)s[SM[k]]=fixLink($('#'+k).value);
+ const np=$('#sPw').value;if(np&&np.length<6)return toast('كلمة المرور لازم 6 أحرف أو أكثر');
+ try{await save(np?{newPass:np}:{});$('#sPw').value='';fillS();toast('تم حفظ الإعدادات ✔')}catch(x){toast('فشل: '+x.message)}};
+$('#exp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(D,null,1)],{type:'application/json'}));a.download='alarabi-backup.json';a.click()};
+$('#imp').onclick=()=>$('#file').click();
+$('#file').onchange=e=>{const r=new FileReader();r.onload=async()=>{try{const d=JSON.parse(r.result);if(!Array.isArray(d.products))throw 0;D.products=d.products;if(d.settings)D.settings={...D.settings,...d.settings};await save();fillS();draw();toast('تم الاستيراد ✔')}catch(x){alert('ملف غير صالح')}};r.readAsText(e.target.files[0])};
+show();
+</script>
+</body>
+</html>

@@ -1,0 +1,77 @@
+{
+ "passHash": "5fc56efad6363fadb7efee0a351e11b5:7b8c654d1f39dd7ce37663dfb6aee9606f59439a5d8683185a2b8fe143da46a0",
+ "settings": {
+  "phone": "905356277053",
+  "addr_tr": "Şanlıurfa, Haliliye, Topçular Caddesi, Oto Yıkama Karşısı",
+  "addr_ar": "شانلي أورفا، خليلية، شارع الصحية، مقابل مغسلة السيارات",
+  "instagram": "https://www.instagram.com/n8nn8n240/",
+  "facebook": "",
+  "tiktok": ""
+ },
+ "products": [
+  {
+   "id": 1,
+   "name": "ONVO TV",
+   "brand": "ONVO",
+   "model": "ÖRNEK-1",
+   "size": 55,
+   "cost": 15000,
+   "profit": 3000,
+   "price": 18000,
+   "smart": true,
+   "res": "4K UHD",
+   "stock": true,
+   "featured": true,
+   "desc": "",
+   "sample": false
+  },
+  {
+   "id": 2,
+   "name": "REDLINE TV",
+   "brand": "REDLINE",
+   "model": "ÖRNEK-2",
+   "size": 43,
+   "cost": 0,
+   "profit": 0,
+   "price": 0,
+   "smart": true,
+   "res": "Full HD",
+   "stock": true,
+   "featured": true,
+   "desc": "Örnek ürün – gerçek bilgileri yönetim panelinden girin.",
+   "sample": true
+  },
+  {
+   "id": 3,
+   "name": "RONAX TV",
+   "brand": "RONAX",
+   "model": "ÖRNEK-3",
+   "size": 32,
+   "cost": 0,
+   "profit": 0,
+   "price": 0,
+   "smart": false,
+   "res": "HD",
+   "stock": true,
+   "featured": false,
+   "desc": "Örnek ürün – gerçek bilgileri yönetim panelinden girin.",
+   "sample": true
+  },
+  {
+   "id": 1796925109108,
+   "name": "redlıne  tv",
+   "brand": "REDLINE",
+   "model": "1",
+   "size": 50,
+   "cost": 23000,
+   "profit": 3000,
+   "price": 26000,
+   "smart": false,
+   "res": "4k",
+   "stock": true,
+   "featured": false,
+   "desc": "",
+   "sample": false
+  }
+ ]
+}
