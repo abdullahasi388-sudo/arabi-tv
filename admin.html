@@ -39,6 +39,27 @@ th{background:var(--l);color:var(--p)}
 #toast{position:fixed;bottom:20px;inset-inline-start:20px;background:var(--p);color:#fff;padding:10px 18px;border-radius:10px;opacity:0;transition:opacity .25s;pointer-events:none}
 #toast.on{opacity:1}
 .err{color:var(--no);font-size:14px;margin-top:8px;min-height:20px}
+
+input,select,textarea{font-size:16px}
+.f{grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr))}
+@media(max-width:700px){
+ .wrap{padding:12px}
+ .top{padding:10px 12px}.top h1{font-size:16px;width:100%}
+ .top .sp{margin:0;width:100%}.top .sp a,.top .sp button{flex:1;text-align:center;font-size:13px;padding:8px 6px}
+ .box{padding:14px}
+ .sum{grid-template-columns:1fr 1fr;gap:8px}.sum div{padding:10px}.sum b{font-size:16px}
+ .calc{grid-template-columns:repeat(3,1fr);gap:6px;padding:10px}.calc b{font-size:15px}.calc span{font-size:11px}
+ .row .btn{flex:1}
+ table{min-width:0}thead{display:none}
+ tr{display:block;border:1px solid #d9e6f4;border-radius:12px;margin-bottom:12px;padding:8px 12px;background:#fcfdff}
+ td{display:flex;justify-content:space-between;gap:10px;border:0;padding:4px 0;white-space:normal}
+ td::before{content:attr(data-l);color:var(--mut);font-size:13px}
+ td:first-child{font-size:16px;color:var(--p);border-bottom:1px solid #e3ecf6;padding-bottom:8px;margin-bottom:4px}
+ td.act{gap:8px;padding-top:10px}td.act::before{content:none}td.act .btn{flex:1}
+ .login{margin:6vh 14px;max-width:none}
+ #toast{inset-inline:12px;text-align:center}
+}
+.hrow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #e3ecf6;font-size:14px}
 </style>
 </head>
 <body>
@@ -49,7 +70,6 @@ th{background:var(--l);color:var(--p)}
   <input id="pw" type="password" placeholder="كلمة المرور" autocomplete="current-password">
   <button class="btn" style="width:100%;margin-top:12px" id="go">دخول</button>
   <div class="err" id="err"></div>
-  <p style="font-size:12px;color:var(--mut)">الافتراضية: alarabi123 — غيّرها فور الدخول من الإعدادات</p>
   <a href="index.html" style="font-size:14px;color:var(--s)">← العودة للموقع</a>
 </div>
 
@@ -75,10 +95,12 @@ th{background:var(--l);color:var(--p)}
 </div>
 <div class="row"><label class="chk"><input type="checkbox" id="smart"> سمارت</label><label class="chk"><input type="checkbox" id="stock" checked> متوفر بالمخزون</label><label class="chk"><input type="checkbox" id="featured"> منتج مميز</label></div>
 <div class="calc"><div><b id="cProfit">0 ₺</b><span>الربح للقطعة</span></div><div><b id="cMark">0%</b><span>نسبة الربح على الشراء</span></div><div><b id="cMargin">0%</b><span>هامش الربح من البيع</span></div></div>
-<div class="row"><button class="btn" type="submit">حفظ الشاشة</button><button class="btn g" type="button" id="resetBtn">إلغاء / جديد</button></div>
+<div class="row"><button class="btn" type="submit">حفظ الشاشة</button><button class="btn g" type="button" id="reset">إلغاء / جديد</button></div>
 </form></div>
 
 <div class="box"><h3>المنتجات</h3><div class="tw"><table><thead><tr><th>المنتج</th><th>الماركة</th><th>الموديل</th><th>الحجم</th><th>الشراء</th><th>البيع</th><th>الربح</th><th>%</th><th>المخزون</th><th></th></tr></thead><tbody id="rows"></tbody></table></div></div>
+
+<div class="box"><h3>النسخ السابقة (لا يضيع أي شي)</h3><p style="color:var(--mut);font-size:14px;margin-bottom:10px">تنحفظ نسخة تلقائياً قبل كل تعديل أو حذف. تقدر ترجع لأي نسخة قديمة.</p><button class="btn g" id="showH" type="button">عرض النسخ</button><div id="hist" style="margin-top:12px"></div></div>
 
 <div class="box"><h3>إعدادات المتجر</h3>
 <div class="f">
@@ -109,7 +131,7 @@ $('#go').onclick=async()=>{try{const j=await api('/api/login',{method:'POST',bod
 $('#pw').onkeydown=e=>{if(e.key==='Enter')$('#go').click()};
 $('#out').onclick=()=>{sessionStorage.removeItem('al_tok');location.reload()};
 if(TOKEN)enter();
-async function save(extra={}){await api('/api/admin/data',{method:'PUT',body:JSON.stringify({products:D.products,settings:D.settings,...extra})})}
+async function save(extra={}){try{const j=await api('/api/admin/data',{method:'PUT',body:JSON.stringify({products:D.products,settings:D.settings,rev:D.rev,...extra})});D.rev=j.rev}catch(e){if(/جهاز آخر/.test(e.message)){alert(e.message);location.reload()}throw e}}
 
 // ===== الربح: اكتب الربح فينحسب البيع، أو اكتب البيع فينحسب الربح =====
 const num=id=>+$(id).value||0;
@@ -125,14 +147,14 @@ $('#form').onsubmit=async e=>{e.preventDefault();
  if(editId){const i=D.products.findIndex(p=>p.id===editId);D.products[i]={...o,id:editId}}else D.products.push({...o,id:Date.now()});
  try{await save();clearForm();draw();toast('تم الحفظ ✔')}catch(x){toast('فشل الحفظ: '+x.message)}};
 function clearForm(){editId=null;$('#form').reset();$('#stock').checked=true;$('#ft').textContent='إضافة شاشة جديدة';show()}
-$('#resetBtn').onclick=clearForm;
+$('#reset').onclick=clearForm;
 function edit(id){const p=D.products.find(x=>x.id===id);editId=id;
  $('#name').value=p.name;$('#brand').value=p.brand;$('#model').value=p.model;$('#size').value=p.size;$('#cost').value=p.cost;$('#price').value=p.price;$('#profit').value=r2(p.price-p.cost);$('#res').value=p.res||'';$('#desc').value=p.desc||'';$('#smart').checked=p.smart;$('#stock').checked=p.stock;$('#featured').checked=p.featured;
  $('#ft').textContent='تعديل: '+p.name;show();scrollTo({top:0,behavior:'smooth'})}
 function draw(){let tc=0,tp=0,n=0,tpr=0;
  $('#rows').innerHTML=D.products.map(p=>{const pr=p.price-p.cost,pc=p.cost>0?pr/p.cost*100:0;
   if(p.stock){n++;tc+=p.cost;tp+=p.price;tpr+=pr}
-  return `<tr><td>${esc(p.name)}${p.sample?' <small style="color:#b26a00">(مثال)</small>':''}${p.featured?' ★':''}</td><td>${p.brand}</td><td>${esc(p.model)}</td><td>${p.size}"</td><td>${fmt(p.cost)}</td><td>${fmt(p.price)}</td><td class="${pr>=0?'pos':'neg'}"><b>${fmt(pr)}</b></td><td>${pc.toFixed(1)}%</td><td><button class="btn g" data-a="stock" data-id="${p.id}">${p.stock?'متوفر':'نفد'}</button></td><td><button class="btn g" data-a="edit" data-id="${p.id}">تعديل</button> <button class="btn r" data-a="del" data-id="${p.id}">حذف</button></td></tr>`}).join('')||'<tr><td colspan="10">لا توجد منتجات. أضف أول شاشة من النموذج أعلاه.</td></tr>';
+  return `<tr><td data-l="المنتج"><b>${esc(p.name)}</b>${p.sample?' <small style="color:#b26a00">(مثال)</small>':''}${p.featured?' ★':''}</td><td data-l="الماركة">${p.brand}</td><td data-l="الموديل">${esc(p.model)}</td><td data-l="الحجم">${p.size}"</td><td data-l="الشراء">${fmt(p.cost)}</td><td data-l="البيع">${fmt(p.price)}</td><td data-l="الربح" class="${pr>=0?'pos':'neg'}"><b>${fmt(pr)}</b></td><td data-l="نسبة الربح">${pc.toFixed(1)}%</td><td data-l="المخزون"><button class="btn g" data-a="stock" data-id="${p.id}">${p.stock?'متوفر':'نفد'}</button></td><td class="act"><button class="btn g" data-a="edit" data-id="${p.id}">تعديل</button> <button class="btn r" data-a="del" data-id="${p.id}">حذف</button></td></tr>`}).join('')||'<tr><td colspan="10">لا توجد منتجات. أضف أول شاشة من النموذج أعلاه.</td></tr>';
  $('#sum').innerHTML=`<div><b>${D.products.length}</b><span>عدد المنتجات</span></div><div><b>${n}</b><span>المتوفر بالمخزون</span></div><div><b>${fmt(tc)}</b><span>رأس مال المخزون (شراء)</span></div><div><b>${fmt(tp)}</b><span>قيمة المخزون (بيع)</span></div><div><b class="${tpr>=0?'pos':'neg'}">${fmt(tpr)}</b><span>الربح المتوقع للمخزون</span></div>`}
 $('#rows').addEventListener('click',async e=>{const b=e.target.closest('button[data-a]');if(!b)return;const id=+b.dataset.id,a=b.dataset.a;
  if(a==='edit')return edit(id);
@@ -151,7 +173,11 @@ $('#saveS').onclick=async()=>{const s=D.settings;s.phone=$('#sPhone').value.repl
 $('#exp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(D,null,1)],{type:'application/json'}));a.download='alarabi-backup.json';a.click()};
 $('#imp').onclick=()=>$('#file').click();
 $('#file').onchange=e=>{const r=new FileReader();r.onload=async()=>{try{const d=JSON.parse(r.result);if(!Array.isArray(d.products))throw 0;D.products=d.products;if(d.settings)D.settings={...D.settings,...d.settings};await save();fillS();draw();toast('تم الاستيراد ✔')}catch(x){alert('ملف غير صالح')}};r.readAsText(e.target.files[0])};
+async function loadH(){try{const j=await api('/api/admin/history');$('#hist').innerHTML=j.items.length?j.items.map(h=>`<div class="hrow"><span>${new Date(h.t).toLocaleString('en-GB')} — ${h.n} منتج</span><button class="btn g" type="button" data-r="${h.key}">استرجاع</button></div>`).join(''):'<p>لا توجد نسخ بعد. تنحفظ نسخة قبل أول تعديل.</p>'}catch(x){toast('فشل: '+x.message)}}
+$('#showH').onclick=loadH;
+$('#hist').addEventListener('click',async e=>{const b=e.target.closest('[data-r]');if(!b||!confirm('استرجاع هذه النسخة؟ النسخة الحالية تنحفظ قبلها.'))return;try{const j=await api('/api/admin/restore',{method:'POST',body:JSON.stringify({key:b.dataset.r})});D.products=j.products;D.settings=j.settings;D.rev=j.rev;fillS();draw();loadH();toast('تم الاسترجاع ✔')}catch(x){toast('فشل: '+x.message)}});
 show();
 </script>
 </body>
 </html>
+
